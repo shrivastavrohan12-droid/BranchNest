@@ -1,0 +1,112 @@
+.profile-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+  text-align: center;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: clamp(5.5rem, 28vw, 9.375rem);
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 50%;
+  color: #fff;
+  background: #6e40c9;
+  font-size: clamp(2rem, 8vw, 4rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.profile-card h1 { margin: var(--space-4) 0 var(--space-1); }
+.profile-card p { margin: 0; color: var(--color-text-muted); overflow-wrap: anywhere; }
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-5);
+  color: var(--color-text-muted);
+}
+
+.profile-content { min-width: 0; }
+
+.contributions {
+  --rhm-text-color: #c9d1d9;
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  color: #c9d1d9;
+}
+
+.contributions h3 {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text);
+  font-size: clamp(0.95rem, 0.85rem + 0.4vw, 1.125rem);
+}
+
+.heatmap-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: var(--space-1);
+  -webkit-overflow-scrolling: touch;
+}
+
+.heatmap-scroll svg.w-heatmap {
+  display: block;
+  width: 54rem;
+  min-width: 54rem;
+  height: 11rem;
+  overflow: visible;
+}
+
+.heatmap-scroll svg.w-heatmap text {
+  fill: #c9d1d9;
+}
+
+.repo-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem;
+}
+
+@media (min-width: 768px) {
+  .repo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1024px) {
+  .profile-page {
+    display: grid;
+    grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 2.25rem);
+    align-items: start;
+  }
+
+  .profile-card {
+    align-items: flex-start;
+    padding-right: var(--space-6);
+    padding-bottom: 0;
+    border-right: 1px solid var(--color-border);
+    border-bottom: 0;
+    text-align: left;
+  }
+
+  .counts { justify-content: flex-start; }
+}
+
+@media (min-width: 1280px) {
+  .profile-page { gap: 2.25rem; }
+}

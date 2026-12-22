@@ -1,2 +1,29 @@
-# Github
-A MERN based Github replica with custom version control implemented from scratch.
+# GitHub Clone
+
+A MERN-based GitHub-inspired application with a small Git-style CLI.
+
+## Local development (Windows)
+
+1. Ensure the root `.env` contains `MONGODB_URI`, `JWT_SECRET_KEY`, and optionally `PORT=3000`.
+   Use [backend/.env.example](backend/.env.example) as the safe variable reference; do not commit real values.
+2. In one PowerShell window:
+
+   ```powershell
+   cd backend
+   npm install
+   npm start
+   ```
+
+3. In another PowerShell window:
+
+   ```powershell
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The frontend URL can be changed with `frontend/.env` using `VITE_API_URL` (default: `http://localhost:3000`).
+
+## CLI
+
+Run from a project folder with the backend entry point: `node <path-to-backend>/index.js init`, then `add <file>` and `commit "message"`. Remote `push` and `pull` require the optional R2/S3 variables shown in the backend example environment file.
