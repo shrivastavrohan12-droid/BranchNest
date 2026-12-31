@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
-import logo from "../assets/github-mark-white.svg";
 import "./navbar.css";
 
 const Navbar = () => {
@@ -34,9 +33,8 @@ const Navbar = () => {
   return (
     <nav aria-label="Main navigation">
       <div className="nav-bar">
-        <Link to="/" className="nav-brand">
-          <img src={logo} alt="GitHub Clone Logo" />
-          <h3>GitHub</h3>
+        <Link to="/" className="nav-brand" aria-label="BranchNest home">
+          <img src="/brand/wordmark-dark-bg.svg" alt="BranchNest" />
         </Link>
 
         <button

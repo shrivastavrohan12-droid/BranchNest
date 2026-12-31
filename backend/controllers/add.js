@@ -2,7 +2,7 @@ const fs = require("fs").promises;
 const path = require("path");
 
 async function addRepo(filePath, cwd = process.cwd()) {
-  const repoPath = path.resolve(cwd, ".apnaGit");
+  const repoPath = path.resolve(cwd, ".branchnest");
   const stagingPath = path.join(repoPath, "staging");
 
   try {

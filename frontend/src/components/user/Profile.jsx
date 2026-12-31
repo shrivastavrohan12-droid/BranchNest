@@ -134,7 +134,11 @@ export default function Profile() {
       <Navbar />
       <main className="profile-page">
         <aside className="profile-card">
-          <div className="avatar">{user.username?.slice(0, 1).toUpperCase()}</div>
+          <img
+            className="avatar"
+            src="/brand/default-avatar.svg"
+            alt={`${user.username} avatar`}
+          />
           <h1>{user.username}</h1>
           <p>{user.email}</p>
           <div className="counts">
@@ -221,7 +225,12 @@ export default function Profile() {
                   const isFollowing = followedSet.has(String(person._id));
                   return (
                     <div className="person-card" key={person._id}>
-                      <div>
+                      <div className="person-info">
+                        <img
+                          className="person-avatar"
+                          src="/brand/default-avatar.svg"
+                          alt={`${person.username} avatar`}
+                        />
                         <strong>{person.username}</strong>
                       </div>
                       <button

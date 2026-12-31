@@ -25,7 +25,7 @@ function renderApp(initialEntries = ["/"]) {
   );
 }
 
-describe("GitHub Clone Frontend Workflows", () => {
+describe("BranchNest Frontend Workflows", () => {
   it("redirects unauthenticated users to login and submits login exactly once", async () => {
     const user = userEvent.setup();
     const token = makeValidToken("u1");
@@ -42,6 +42,8 @@ describe("GitHub Clone Frontend Workflows", () => {
     renderApp(["/"]);
 
     expect(await screen.findByText("Sign In")).toBeInTheDocument();
+    expect(screen.getByAltText("BranchNest Logo")).toHaveAttribute("src", "/brand/logo.svg");
+    expect(screen.getByText(/New to BranchNest\?/)).toBeInTheDocument();
 
     await user.type(screen.getByLabelText("Email address"), " alice@example.com ");
     await user.type(screen.getByLabelText("Password"), "secret123");
@@ -198,6 +200,8 @@ describe("GitHub Clone Frontend Workflows", () => {
     renderApp(["/profile"]);
 
     expect(await screen.findByText("alice")).toBeInTheDocument();
+    expect(screen.getByAltText("BranchNest")).toHaveAttribute("src", "/brand/wordmark-dark-bg.svg");
+    expect(screen.getByAltText("alice avatar")).toHaveAttribute("src", "/brand/default-avatar.svg");
     expect(screen.getByText("1 contribution in the last year")).toBeInTheDocument();
 
     await user.click(screen.getByRole("tab", { name: "Starred (1)" }));
@@ -219,6 +223,8 @@ describe("GitHub Clone Frontend Workflows", () => {
     renderApp(["/"]);
 
     expect(await screen.findByText("Sign In")).toBeInTheDocument();
+    expect(screen.getByAltText("BranchNest Logo")).toHaveAttribute("src", "/brand/logo.svg");
+    expect(screen.getByText(/New to BranchNest\?/)).toBeInTheDocument();
     expect(localStorage.getItem("token")).toBeNull();
     expect(localStorage.getItem("userId")).toBeNull();
   });

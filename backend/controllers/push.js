@@ -3,7 +3,7 @@ const path = require("path");
 
 async function pushRepo(cwd = process.cwd()) {
   const { s3, S3_BUCKET } = require("../config/aws-config");
-  const repoPath = path.resolve(cwd, ".apnaGit");
+  const repoPath = path.resolve(cwd, ".branchnest");
   const commitsPath = path.join(repoPath, "commits");
 
   try {

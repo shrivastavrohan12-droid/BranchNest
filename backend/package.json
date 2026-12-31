@@ -1,7 +1,7 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "description": "Git Clone",
+  "description": "BranchNest backend API and CLI",
   "main": "index.js",
   "scripts": {
     "start": "node index.js start",

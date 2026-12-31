@@ -65,10 +65,10 @@ export default function HeatMapProfile({ refreshKey = 0 }) {
           space={3}
           panelColors={{
             0: "#161b22",
-            2: "#0e4429",
-            4: "#006d32",
-            8: "#26a641",
-            12: "#39d353",
+            2: "#35267a",
+            4: "#5238cc",
+            8: "#6d4aff",
+            12: "#2ee6a8",
           }}
           legendRender={({ key, ...props }) => <rect key={key} {...props} />}
           rectRender={(props, data) => (

@@ -1,6 +1,6 @@
-# GitHub Clone
+# BranchNest
 
-A MERN-based GitHub-inspired application with a small Git-style CLI.
+A MERN-based repository hosting and issue-tracking application with a lightweight version-control CLI.
 
 ## Local development (Windows)
 
@@ -31,4 +31,4 @@ Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The 
 
 ## CLI
 
-Run from a project folder with the backend entry point: `node <path-to-backend>/index.js init`, then `add <file>` and `commit "message"`. Remote `push` and `pull` require the optional R2/S3 variables shown in [backend/.env.example](backend/.env.example).
+Run from a project folder with the backend entry point: `node <path-to-backend>/index.js init` (creates a `.branchnest` folder), then `add <file>`, `commit "message"`, or `revert <commitID>`. Remote `push` and `pull` require the optional R2/S3 variables shown in [backend/.env.example](backend/.env.example).

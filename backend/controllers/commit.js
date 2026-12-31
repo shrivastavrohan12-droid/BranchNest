@@ -3,7 +3,7 @@ const path = require("path");
 const { v4: uuidv4 } = require("uuid");
 
 async function commitRepo(message, cwd = process.cwd()) {
-  const repoPath = path.resolve(cwd, ".apnaGit");
+  const repoPath = path.resolve(cwd, ".branchnest");
   const stagedPath = path.join(repoPath, "staging");
   const commitsPath = path.join(repoPath, "commits");
 

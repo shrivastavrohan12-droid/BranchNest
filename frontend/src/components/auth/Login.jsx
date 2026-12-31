@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { Box, Button } from "@primer/react";
 import { PageHeader } from "@primer/react/drafts";
 import { useAuth } from "../../auth/useAuth";
-import logo from "../../assets/github-mark-white.svg";
 import api from "../../api";
 import "./auth.css";
 
@@ -43,7 +42,7 @@ const Login = () => {
   return (
     <div className="login-wrapper">
       <div className="login-logo-container">
-        <img className="logo-login" src={logo} alt="GitHub Clone Logo" />
+        <img className="logo-login" src="/brand/logo.svg" alt="BranchNest Logo" />
       </div>
 
       <div className="login-box-wrapper">
@@ -96,14 +95,36 @@ const Login = () => {
             </p>
           )}
 
-          <Button type="submit" variant="primary" className="login-btn" disabled={loading}>
+          <Button
+            type="submit"
+            variant="primary"
+            className="login-btn"
+            disabled={loading}
+            sx={{
+              bg: "#6d4aff",
+              color: "#ffffff",
+              borderColor: "rgba(240, 246, 252, 0.14)",
+              "&:hover:not([disabled])": {
+                bg: "#5b38ee",
+                color: "#ffffff",
+              },
+              "&:active:not([disabled])": {
+                bg: "#4e2ed8",
+              },
+              "&:disabled": {
+                bg: "#6d4aff",
+                color: "rgba(255, 255, 255, 0.8)",
+                opacity: 0.65,
+              },
+            }}
+          >
             {loading ? "Signing in..." : "Login"}
           </Button>
         </form>
 
         <div className="pass-box">
           <p>
-            New to GitHub? <Link to="/signup">Create an account</Link>
+            New to BranchNest? <Link to="/signup">Create an account</Link>
           </p>
         </div>
       </div>

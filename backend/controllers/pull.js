@@ -3,7 +3,7 @@ const path = require("path");
 
 async function pullRepo(cwd = process.cwd()) {
   const { s3, S3_BUCKET } = require("../config/aws-config");
-  const repoPath = path.resolve(cwd, ".apnaGit");
+  const repoPath = path.resolve(cwd, ".branchnest");
 
   try {
     const config = JSON.parse(await fs.readFile(path.join(repoPath, "config.json"), "utf8"));
