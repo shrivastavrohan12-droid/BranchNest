@@ -1,43 +1,49 @@
 const fs = require("fs").promises;
 const path = require("path");
 
-async function pullRepo() {
+async function pullRepo(cwd = process.cwd()) {
   const { s3, S3_BUCKET } = require("../config/aws-config");
-  const repoPath = path.resolve(process.cwd(), ".apnaGit");
-  const commitsPath = path.join(repoPath, "commits");
-  const config = JSON.parse(await fs.readFile(path.join(repoPath, "config.json"), "utf8"));
-  if (!S3_BUCKET) throw new Error("Set R2_BUCKET or S3_BUCKET before pulling");
+  const repoPath = path.resolve(cwd, ".apnaGit");
 
   try {
+    const config = JSON.parse(await fs.readFile(path.join(repoPath, "config.json"), "utf8"));
+    const bucket = S3_BUCKET || config.bucket;
+    if (!bucket) {
+      throw new Error("Set R2_BUCKET or S3_BUCKET before pulling");
+    }
+
     const data = await s3
       .listObjectsV2({
-        Bucket: S3_BUCKET,
+        Bucket: bucket,
         Prefix: `${config.repository || "default"}/commits/`,
       })
       .promise();
 
-    const objects = data.Contents;
+    const objects = data.Contents || [];
+    let pulledCount = 0;
 
     for (const object of objects) {
       const key = object.Key;
+      if (!key || key.endsWith("/")) continue;
+
       const relativeKey = key.split("/").slice(1).join("/");
-      const destination = path.join(repoPath, relativeKey);
-      const commitDir = path.dirname(destination);
+      if (!relativeKey) continue;
 
-      await fs.mkdir(commitDir, { recursive: true });
+      const destination = path.resolve(repoPath, relativeKey);
+      if (!destination.startsWith(`${repoPath}${path.sep}`)) {
+        throw new Error(`Unsafe remote key path: ${key}`);
+      }
 
-      const params = {
-        Bucket: S3_BUCKET,
-        Key: key,
-      };
-
-      const fileContent = await s3.getObject(params).promise();
+      await fs.mkdir(path.dirname(destination), { recursive: true });
+      const fileContent = await s3.getObject({ Bucket: bucket, Key: key }).promise();
       await fs.writeFile(destination, fileContent.Body);
-
-      console.log("All commits pulled from S3.");
+      pulledCount += 1;
     }
+
+    console.log(`Pulled ${pulledCount} file(s) from remote storage.`);
   } catch (err) {
-    console.error("Unable to pull : ", err);
+    process.exitCode = 1;
+    console.error("Unable to pull commits:", err.message);
   }
 }
 

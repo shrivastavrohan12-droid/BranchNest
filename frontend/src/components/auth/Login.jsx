@@ -1,48 +1,41 @@
-import React, { useState } from "react";
-import { useAuth } from "../../authContext";
-
-import { PageHeader } from "@primer/react/drafts";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Box, Button } from "@primer/react";
+import { PageHeader } from "@primer/react/drafts";
+import { useAuth } from "../../auth/useAuth";
+import logo from "../../assets/github-mark-white.svg";
+import api from "../../api";
 import "./auth.css";
 
-import logo from "../../assets/github-mark-white.svg";
-import { Link, useNavigate } from "react-router-dom";
-import api from "../../api";
-
 const Login = () => {
-  // useEffect(() => {
-  //   localStorage.removeItem("token");
-  //   localStorage.removeItem("userId");
-  //   setCurrentUser(null);
-  // });
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const { setCurrentUser } = useAuth();
-  const navigate = useNavigate();
   const [error, setError] = useState("");
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !password) {
+      setError("Email and password are required.");
+      return;
+    }
 
     try {
       setLoading(true);
       setError("");
       const res = await api.post("/login", {
-        email: email,
-        password: password,
+        email: trimmedEmail,
+        password,
       });
 
-      localStorage.setItem("token", res.data.token);
-      localStorage.setItem("userId", res.data.userId);
-
-      setCurrentUser(res.data.userId);
-      setLoading(false);
-
+      login(res.data.token, res.data.userId);
       navigate("/");
     } catch (err) {
       setError(err.response?.data?.error || "Login failed. Please try again.");
+    } finally {
       setLoading(false);
     }
   };
@@ -50,7 +43,7 @@ const Login = () => {
   return (
     <div className="login-wrapper">
       <div className="login-logo-container">
-        <img className="logo-login" src={logo} alt="Logo" />
+        <img className="logo-login" src={logo} alt="GitHub Clone Logo" />
       </div>
 
       <div className="login-box-wrapper">
@@ -63,11 +56,14 @@ const Login = () => {
             </PageHeader>
           </Box>
         </div>
+
         <form className="login-box" onSubmit={handleLogin}>
           <div>
-            <label className="label">Email address</label>
+            <label className="label" htmlFor="Email">
+              Email address
+            </label>
             <input
-              autoComplete="off"
+              autoComplete="email"
               name="Email"
               id="Email"
               className="input"
@@ -77,10 +73,13 @@ const Login = () => {
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
-          <div className="div">
-            <label className="label">Password</label>
+
+          <div>
+            <label className="label" htmlFor="Password">
+              Password
+            </label>
             <input
-              autoComplete="off"
+              autoComplete="current-password"
               name="Password"
               id="Password"
               className="input"
@@ -91,16 +90,17 @@ const Login = () => {
             />
           </div>
 
-          {error && <p className="form-error">{error}</p>}
-          <Button type="submit"
-            variant="primary"
-            className="login-btn"
-            disabled={loading}
-            onClick={handleLogin}
-          >
-            {loading ? "Loading..." : "Login"}
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <Button type="submit" variant="primary" className="login-btn" disabled={loading}>
+            {loading ? "Signing in..." : "Login"}
           </Button>
         </form>
+
         <div className="pass-box">
           <p>
             New to GitHub? <Link to="/signup">Create an account</Link>

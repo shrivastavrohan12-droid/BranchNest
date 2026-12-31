@@ -7,7 +7,7 @@ const repoRouter = express.Router();
 
 repoRouter.post("/repo/create", auth, repoController.createRepository);
 repoRouter.get("/repo/all", repoController.getAllRepositories);
-repoRouter.get("/repo/name/:name", repoController.fetchRepositoryByName);
+repoRouter.get("/repo/name/:name", auth.optionalAuth, repoController.fetchRepositoryByName);
 repoRouter.get("/repo/user/:userID", auth, repoController.fetchRepositoriesForCurrentUser);
 repoRouter.post("/repo/:id/star", auth, repoController.toggleStar);
 repoRouter.get("/repo/:id", auth, repoController.fetchRepositoryById);

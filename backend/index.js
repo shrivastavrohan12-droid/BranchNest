@@ -3,14 +3,10 @@ const dotenv = require("dotenv");
 const path = require("path");
 const cors = require("cors");
 const mongoose = require("mongoose");
-const bodyParser = require("body-parser");
-const http = require("http");
-const { Server } = require("socket.io");
-const mainRouter = require("./routes/main.router");
-
 const yargs = require("yargs");
 const { hideBin } = require("yargs/helpers");
 
+const mainRouter = require("./routes/main.router");
 const { initRepo } = require("./controllers/init");
 const { addRepo } = require("./controllers/add");
 const { commitRepo } = require("./controllers/commit");
@@ -18,63 +14,78 @@ const { pushRepo } = require("./controllers/push");
 const { pullRepo } = require("./controllers/pull");
 const { revertRepo } = require("./controllers/revert");
 
-// Keep local secrets outside source control. This also supports the existing root .env.
-dotenv.config({ path: process.env.DOTENV_CONFIG_PATH || path.resolve(__dirname, "../.env") });
+function loadEnv() {
+  dotenv.config({ path: process.env.DOTENV_CONFIG_PATH || path.resolve(__dirname, "../.env") });
+  if (!process.env.MONGODB_URI || !process.env.JWT_SECRET_KEY) {
+    dotenv.config({ path: path.resolve(__dirname, ".env") });
+  }
+}
 
-yargs(hideBin(process.argv))
-  .command("start", "Starts a new server", {}, startServer)
-  .command("init", "Initialise a new repository", {}, initRepo)
-  .command(
-    "add <file>",
-    "Add a file to the repository",
-    (yargs) => {
-      yargs.positional("file", {
-        describe: "File to add to the staging area",
-        type: "string",
-      });
-    },
-    (argv) => {
-      addRepo(argv.file);
-    }
-  )
-  .command(
-    "commit <message>",
-    "Commit the staged files",
-    (yargs) => {
-      yargs.positional("message", {
-        describe: "Commit message",
-        type: "string",
-      });
-    },
-    (argv) => {
-      commitRepo(argv.message);
-    }
-  )
-  .command("push", "Push commits to S3", {}, pushRepo)
-  .command("pull", "Pull commits from S3", {}, pullRepo)
-  .command(
-    "revert <commitID>",
-    "Revert to a specific commit",
-    (yargs) => {
-      yargs.positional("commitID", {
-        describe: "Comit ID to revert to",
-        type: "string",
-      });
-    },
-    (argv) => {
-      revertRepo(argv.commitID);
-    }
-  )
-  .demandCommand(1, "You need at least one command")
-  .help().argv;
+function getAllowedOrigins() {
+  return (process.env.FRONTEND_URL || "http://localhost:5173")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+}
 
-function startServer() {
+function createApp() {
   const app = express();
-  const port = process.env.PORT || 3002;
+  const allowedOrigins = getAllowedOrigins();
 
-  app.use(bodyParser.json());
+  app.use(cors({ origin: allowedOrigins, credentials: true }));
   app.use(express.json());
 
+  app.get("/health", (req, res) => {
+    const connected = mongoose.connection.readyState === 1;
+    res.status(connected ? 200 : 503).json({
+      status: connected ? "ok" : "degraded",
+      database: connected ? "connected" : "disconnected",
+    });
+  });
+
+  app.use((req, res, next) => {
+    if (req.path === "/") {
+      return next();
+    }
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({
+        error: "Database is unavailable. Check MONGODB_URI and Atlas Network Access, then restart the backend.",
+      });
+    }
+    return next();
+  });
+
+  app.use("/", mainRouter);
+
+  app.use((req, res) => {
+    res.status(404).json({ error: "Route not found" });
+  });
+
+  app.use((err, req, res, next) => {
+    if (res.headersSent) {
+      return next(err);
+    }
+    if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+      return res.status(400).json({ error: "Invalid JSON payload" });
+    }
+    if (err.name === "CastError") {
+      return res.status(400).json({ error: "Invalid identifier format" });
+    }
+    if (err.name === "ValidationError") {
+      return res.status(400).json({ error: err.message });
+    }
+    if (err.code === 11000) {
+      return res.status(409).json({ error: "Resource already exists" });
+    }
+    console.error("Unhandled server error:", err);
+    return res.status(500).json({ error: "Internal server error" });
+  });
+
+  return app;
+}
+
+function startServer() {
+  const port = process.env.PORT || 3000;
   const mongoURI = process.env.MONGODB_URI;
 
   if (!mongoURI || !process.env.JWT_SECRET_KEY) {
@@ -87,45 +98,61 @@ function startServer() {
     .then(() => console.log("MongoDB connected!"))
     .catch((err) => console.error("Unable to connect to MongoDB:", err.message));
 
-  const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173").split(",");
-  app.use(cors({ origin: allowedOrigins, credentials: true }));
-
-  app.use((req, res, next) => {
-    if (mongoose.connection.readyState !== 1) {
-      return res.status(503).json({ error: "Database is unavailable. Check MONGODB_URI and Atlas Network Access, then restart the backend." });
-    }
-    return next();
-  });
-
-  app.use("/", mainRouter);
-
-  let user = "test";
-  const httpServer = http.createServer(app);
-  const io = new Server(httpServer, {
-    cors: {
-      origin: allowedOrigins,
-      methods: ["GET", "POST"],
-    },
-  });
-
-  io.on("connection", (socket) => {
-    socket.on("joinRoom", (userID) => {
-      user = userID;
-      console.log("=====");
-      console.log(user);
-      console.log("=====");
-      socket.join(userID);
-    });
-  });
-
-  const db = mongoose.connection;
-
-  db.once("open", async () => {
-    console.log("CRUD operations called");
-    // CRUD operations
-  });
-
-  httpServer.listen(port, () => {
+  const app = createApp();
+  return app.listen(port, () => {
     console.log(`Server is running on PORT ${port}`);
   });
 }
+
+function runCli() {
+  loadEnv();
+
+  yargs(hideBin(process.argv))
+    .command("start", "Starts the API server", {}, startServer)
+    .command("init", "Initialise a new repository", {}, () => initRepo())
+    .command(
+      "add <file>",
+      "Add a file to the staging area",
+      (cmd) => {
+        cmd.positional("file", {
+          describe: "File to add to the staging area",
+          type: "string",
+        });
+      },
+      (argv) => addRepo(argv.file)
+    )
+    .command(
+      "commit <message>",
+      "Commit the staged files",
+      (cmd) => {
+        cmd.positional("message", {
+          describe: "Commit message",
+          type: "string",
+        });
+      },
+      (argv) => commitRepo(argv.message)
+    )
+    .command("push", "Push commits to remote storage", {}, () => pushRepo())
+    .command("pull", "Pull commits from remote storage", {}, () => pullRepo())
+    .command(
+      "revert <commitID>",
+      "Revert to a specific commit",
+      (cmd) => {
+        cmd.positional("commitID", {
+          describe: "Commit ID to revert to",
+          type: "string",
+        });
+      },
+      (argv) => revertRepo(argv.commitID)
+    )
+    .demandCommand(1, "You need at least one command")
+    .help()
+    .strict()
+    .parse();
+}
+
+if (require.main === module) {
+  runCli();
+}
+
+module.exports = { createApp, startServer, loadEnv, getAllowedOrigins };

@@ -1,45 +1,44 @@
-import React, { useState } from "react";
-import { useAuth } from "../../authContext";
-
-import { PageHeader } from "@primer/react/drafts";
-import { Box, Button } from "@primer/react";
-import "./auth.css";
-
-import logo from "../../assets/github-mark-white.svg";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { Box, Button } from "@primer/react";
+import { PageHeader } from "@primer/react/drafts";
+import { useAuth } from "../../auth/useAuth";
+import logo from "../../assets/github-mark-white.svg";
 import api from "../../api";
+import "./auth.css";
 
 const Signup = () => {
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-
-  const { setCurrentUser } = useAuth();
-  const navigate = useNavigate();
   const [error, setError] = useState("");
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
   const handleSignup = async (e) => {
     e.preventDefault();
+    const trimmedUsername = username.trim();
+    const trimmedEmail = email.trim();
+    if (trimmedUsername.length < 2) {
+      setError("Username must be at least 2 characters.");
+      return;
+    }
 
     try {
       setLoading(true);
       setError("");
       const res = await api.post("/signup", {
-        email: email,
-        password: password,
-        username: username,
+        email: trimmedEmail,
+        password,
+        username: trimmedUsername,
       });
 
-      localStorage.setItem("token", res.data.token);
-      localStorage.setItem("userId", res.data.userId);
-
-      setCurrentUser(res.data.userId);
-      setLoading(false);
-
+      login(res.data.token, res.data.userId);
       navigate("/");
     } catch (err) {
       setError(err.response?.data?.error || "Signup failed. Please try again.");
+    } finally {
       setLoading(false);
     }
   };
@@ -47,7 +46,7 @@ const Signup = () => {
   return (
     <div className="login-wrapper">
       <div className="login-logo-container">
-        <img className="logo-login" src={logo} alt="Logo" />
+        <img className="logo-login" src={logo} alt="GitHub Clone Logo" />
       </div>
 
       <div className="login-box-wrapper">
@@ -63,13 +62,16 @@ const Signup = () => {
 
         <form className="login-box" onSubmit={handleSignup}>
           <div>
-            <label className="label">Username</label>
+            <label className="label" htmlFor="Username">
+              Username
+            </label>
             <input
-              autoComplete="off"
+              autoComplete="username"
               name="Username"
               id="Username"
               className="input"
               type="text"
+              minLength={2}
               required
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -77,9 +79,11 @@ const Signup = () => {
           </div>
 
           <div>
-            <label className="label">Email address</label>
+            <label className="label" htmlFor="Email">
+              Email address
+            </label>
             <input
-              autoComplete="off"
+              autoComplete="email"
               name="Email"
               id="Email"
               className="input"
@@ -90,29 +94,31 @@ const Signup = () => {
             />
           </div>
 
-          <div className="div">
-            <label className="label">Password</label>
+          <div>
+            <label className="label" htmlFor="Password">
+              Password
+            </label>
             <input
-              autoComplete="off"
+              autoComplete="new-password"
               name="Password"
               id="Password"
               className="input"
               type="password"
-              minLength="6"
+              minLength={6}
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
 
-          {error && <p className="form-error">{error}</p>}
-          <Button type="submit"
-            variant="primary"
-            className="login-btn"
-            disabled={loading}
-            onClick={handleSignup}
-          >
-            {loading ? "Loading..." : "Signup"}
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <Button type="submit" variant="primary" className="login-btn" disabled={loading}>
+            {loading ? "Creating account..." : "Signup"}
           </Button>
         </form>
 

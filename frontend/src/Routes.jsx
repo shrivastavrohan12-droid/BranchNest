@@ -1,5 +1,5 @@
-import React from "react";
 import { Navigate, useRoutes } from "react-router-dom";
+import { useAuth } from "./auth/useAuth";
 import Dashboard from "./components/dashboard/Dashboard";
 import Profile from "./components/user/Profile";
 import Login from "./components/auth/Login";
@@ -7,8 +7,15 @@ import Signup from "./components/auth/Signup";
 import CreateRepository from "./components/repository/CreateRepository";
 import RepositoryDetail from "./components/repository/RepositoryDetail";
 
-const Protected = ({ children }) => localStorage.getItem("token") ? children : <Navigate to="/auth" replace />;
-const Guest = ({ children }) => localStorage.getItem("token") ? <Navigate to="/" replace /> : children;
+function Protected({ children }) {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? children : <Navigate to="/auth" replace />;
+}
+
+function Guest({ children }) {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? <Navigate to="/" replace /> : children;
+}
 
 export default function ProjectRoutes() {
   return useRoutes([

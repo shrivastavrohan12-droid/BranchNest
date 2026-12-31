@@ -1,14 +1,18 @@
 const fs = require("fs").promises;
 const path = require("path");
 
-async function pushRepo() {
+async function pushRepo(cwd = process.cwd()) {
   const { s3, S3_BUCKET } = require("../config/aws-config");
-  const repoPath = path.resolve(process.cwd(), ".apnaGit");
+  const repoPath = path.resolve(cwd, ".apnaGit");
   const commitsPath = path.join(repoPath, "commits");
-  const config = JSON.parse(await fs.readFile(path.join(repoPath, "config.json"), "utf8"));
-  if (!S3_BUCKET) throw new Error("Set R2_BUCKET or S3_BUCKET before pushing");
 
   try {
+    const config = JSON.parse(await fs.readFile(path.join(repoPath, "config.json"), "utf8"));
+    const bucket = S3_BUCKET || config.bucket;
+    if (!bucket) {
+      throw new Error("Set R2_BUCKET or S3_BUCKET before pushing");
+    }
+
     const commitDirs = await fs.readdir(commitsPath);
     for (const commitDir of commitDirs) {
       const commitPath = path.join(commitsPath, commitDir);
@@ -17,19 +21,20 @@ async function pushRepo() {
       for (const file of files) {
         const filePath = path.join(commitPath, file);
         const fileContent = await fs.readFile(filePath);
-        const params = {
-          Bucket: S3_BUCKET,
-          Key: `${config.repository || "default"}/commits/${commitDir}/${file}`,
-          Body: fileContent,
-        };
-
-        await s3.upload(params).promise();
+        await s3
+          .upload({
+            Bucket: bucket,
+            Key: `${config.repository || "default"}/commits/${commitDir}/${file}`,
+            Body: fileContent,
+          })
+          .promise();
       }
     }
 
-    console.log("All commits pushed to S3.");
+    console.log("All commits pushed to remote storage.");
   } catch (err) {
-    console.error("Error pushing to S3 : ", err);
+    process.exitCode = 1;
+    console.error("Error pushing commits:", err.message);
   }
 }
 

@@ -22,8 +22,13 @@ A MERN-based GitHub-inspired application with a small Git-style CLI.
    npm run dev
    ```
 
-Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The frontend URL can be changed with `frontend/.env` using `VITE_API_URL` (default: `http://localhost:3000`).
+Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The frontend URL can be changed with `frontend/.env` using `VITE_API_URL` (default: `http://localhost:3000`). The backend exposes a health check at `GET /health`.
+
+## Verification
+
+- Backend tests: `cd backend; npm test`
+- Frontend lint, tests, and build: `cd frontend; npm run lint; npm test; npm run build`
 
 ## CLI
 
-Run from a project folder with the backend entry point: `node <path-to-backend>/index.js init`, then `add <file>` and `commit "message"`. Remote `push` and `pull` require the optional R2/S3 variables shown in the backend example environment file.
+Run from a project folder with the backend entry point: `node <path-to-backend>/index.js init`, then `add <file>` and `commit "message"`. Remote `push` and `pull` require the optional R2/S3 variables shown in [backend/.env.example](backend/.env.example).

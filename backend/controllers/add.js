@@ -1,17 +1,24 @@
 const fs = require("fs").promises;
 const path = require("path");
 
-async function addRepo(filePath) {
-  const repoPath = path.resolve(process.cwd(), ".apnaGit");
+async function addRepo(filePath, cwd = process.cwd()) {
+  const repoPath = path.resolve(cwd, ".apnaGit");
   const stagingPath = path.join(repoPath, "staging");
 
   try {
+    const resolvedFile = path.resolve(cwd, filePath);
+    const stat = await fs.stat(resolvedFile);
+    if (!stat.isFile()) {
+      throw new Error(`"${filePath}" is not a regular file`);
+    }
+
     await fs.mkdir(stagingPath, { recursive: true });
-    const fileName = path.basename(filePath);
-    await fs.copyFile(filePath, path.join(stagingPath, fileName));
+    const fileName = path.basename(resolvedFile);
+    await fs.copyFile(resolvedFile, path.join(stagingPath, fileName));
     console.log(`File ${fileName} added to the staging area!`);
   } catch (err) {
-    console.error("Error adding file : ", err);
+    process.exitCode = 1;
+    console.error("Error adding file:", err.message);
   }
 }
 

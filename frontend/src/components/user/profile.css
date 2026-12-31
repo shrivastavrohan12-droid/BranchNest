@@ -44,6 +44,7 @@
 
 .contributions {
   --rhm-text-color: #c9d1d9;
+  max-width: 100%;
   padding: clamp(0.75rem, 2vw, 1.25rem);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -77,10 +78,86 @@
   fill: #c9d1d9;
 }
 
+.profile-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-5) 0 var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tab-btn {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.tab-btn:hover {
+  color: var(--color-text);
+  background: var(--color-bg-elevated);
+}
+
+.tab-btn.is-active {
+  color: #fff;
+  background: var(--color-bg-muted);
+  border-color: var(--color-accent);
+}
+
 .repo-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.875rem;
+}
+
+.people-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.person-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+}
+
+.person-card strong { overflow-wrap: anywhere; }
+
+.settings-panel { margin-top: 0; }
+
+.danger-zone {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+.danger-zone h3 {
+  margin: 0 0 var(--space-2);
+  color: var(--color-danger);
+}
+
+.danger-zone p {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 480px) {
+  .person-card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .person-card button { width: auto; }
 }
 
 @media (min-width: 768px) {
